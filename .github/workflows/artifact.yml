@@ -1,0 +1,34 @@
+name: Artifact Demo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p out
+          echo "hi from produce" > out/report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-report
+          path: out/report.txt
+          retention-days: 1
+  without-download:
+    needs: produce
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          ls -la
+          cat out/report.txt ||
+            echo "找不到：新的 runner"
+  with-download:
+    needs: produce
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: my-report
+          path: out
+      - run: cat out/report.txt
